@@ -2,21 +2,24 @@
 #include <string>
 #include <vector>
 
-std::string readCMD(std::vector<std::string> inCMD);
+std::string convertCMD(const std::vector<std::string>& cmd);
 
-std::string getOpcode(std::string& cmd);
-std::string getDestReg(std::string& cmd);
-std::string getSrcReg(std::string& cmd);
+std::string getOpcode(const std::vector<std::string>& cmd);
+std::string getDestReg(const std::string& cmd);
+std::string getSrcReg(const std::string& cmd);
 
 bool isNum(const std::string& cmd);
 
-std::vector<std::string> split(const std::string& inCMD, char delim);
+std::vector<std::string> split(const std::string& cmd, char delim);
 
 int main()
 {
 	bool running = true; //boolean to check if the application is running
+
+	const char DELIMINATOR = ' '; //constant char used as a deliminator to determine where to split the command
+
 	std::string cmd = ""; //string used to store the entered command
-	std::string hex; //string used to store the final hex notation
+	std::string hex = ""; //string used to store the final hex notation
 
 	while (running) //while running loop
 	{
@@ -29,16 +32,9 @@ int main()
 		} 
 		else
 		{
-			std::vector<std::string> cmdVec = split(cmd, ' '); //vector used to store the split command
-			if (cmdVec.size() != 3) //Check that the command has the correct number of arguments supplied
-			{
-				std::cout << "Invalid args: " << cmdVec.size() << std::endl; // tell the user that the args they provided are invalid
-			}
-			else
-			{
-				hex = readCMD(cmdVec); //convert the command to hex
-				std::cout << hex << std::endl; //output the converted command
-			}
+			std::vector<std::string> cmdVec = split(cmd, DELIMINATOR); //vector used to store the split command
+			hex = convertCMD(cmdVec); //convert the command to hex
+			std::cout << hex << std::endl; //output the converted command
 		}
 	}
 
@@ -51,63 +47,67 @@ int main()
 
 */
 //function which reads the users command and then converts it into the correct hexadecimal notation | returns a string
-std::string readCMD(std::vector<std::string> inCMD)
+std::string convertCMD(std::vector<std::string>& cmd)
 {
-	std::string hexVal; //string that will store the final hexadecimal value of the command
+	std::string hexVal; //string that will store the final hexadecimal value of the whole command
 	std::string hexValOP; //string that will be used to store the hexadecimal value of the Opcode
-	std::string hexValDestReg; //string that will be used to store the hexadecimal value of the Destination Register
-	std::string hexValSrcReg; //string that will be used to store the hexadecimal value of the Source Register
+	std::string hexValDestReg; //string that will be used to store the hexadecimal value of the Destination Register/Address
+	std::string hexValSrcReg; //string that will be used to store the hexadecimal value of the Source Register/Value/Address
 
-	hexValOP = getOpcode(inCMD[0]); //get the opcode
-	hexValDestReg = getDestReg(inCMD[1]); //get the destination register
-	hexValSrcReg = getSrcReg(inCMD[2]); //get the source register
+	hexValOP = getOpcode(cmd); //get the opcode | supply the whole vector so that its size can be checked for num of arguments
+	hexValDestReg = getDestReg(cmd[1]); //get the destination register
+	hexValSrcReg = getSrcReg(cmd[2]); //get the source register
 
 	hexVal = hexValOP + hexValDestReg + hexValSrcReg; //combine the individual parts
 
-	return hexVal;
+	return hexVal; //return the hex value
 }
 
-std::string getOpcode(std::string& cmd)
+std::string getOpcode(std::vector<std::string>& cmd)
 {
-	std::string hexVal;
+	std::string hexVal; //string used to store the opcodes hex value
 
-	if (cmd == "ADD")
+	if (cmd[0] == "ADD" && cmd.size() == 3) //ADD command | requires 3 arguments
 	{
 		hexVal = "00";
 	}
-	else if (cmd == "MOVE")
+	else if (cmd[0] == "MOVE" && cmd.size() == 3) //MOVE command | requires 3 arguments
 	{
 		hexVal = "01";
 	}
-	else if (cmd == "STORE")
+	else if (cmd[0] == "STORE" && cmd.size() == 3) //STORE command | requires 3 arguments
 	{
 		hexVal = "01";
 	}
-	else if (cmd == "LOAD")
+	else if (cmd[0] == "LOAD" && cmd.size() == 3) //LOAD command | requires 3 arguments
 	{
 		hexVal = "01";
 	}
-	else if (cmd == "JMP")
+	else if (cmd[0] == "JMP") //JMP command
 	{
 		hexVal = "10000000";
 	}
-	else if (cmd == "JPZ")
+	else if (cmd[0] == "JPZ") //JPZ command
 	{
 		hexVal = "10000001";
 	}
-	else if (cmd == "JPP")
+	else if (cmd[0] == "JPP") //JPP command
 	{
 		hexVal = "10000010";
 	}
-	else if (cmd == "JPN")
+	else if (cmd[0] == "JPN") //JPN command
 	{
 		hexVal = "10000011";
 	}
-	else
+	else if (cmd.size() != 3) //check if 3 arguments were given, if not then tell the user that they supplied invalid arguments
+	{
+		return "Invalid arguments";
+	}
+	else //else the instruction was invalid
 	{
 		return "Invalid instruction, valid instructions: ADD,MOVE,STORE,LOAD,JMP,JPZ,JPP,JPN";
 	}
-	return hexVal;
+	return hexVal; //return the opcodes hex value
 }
 
 std::string getDestReg(std::string& cmd)
@@ -191,13 +191,13 @@ bool isNum(const std::string& cmd)
 }
 
 //function to split a string | used to seperate the users command input | returns a vector
-std::vector<std::string> split(const std::string& inCMD, char delim) {
+std::vector<std::string> split(const std::string& cmd, char delim) {
 	std::vector<std::string> elements; //vector to store the elements of the string
 	std::size_t start = 0, end = 0; //size_t to count the parts of the string
-	while ((end = inCMD.find(delim, start)) != std::string::npos) { //loop through each word in the command and add them to the vector (seperated by the provided deliminator)
-		elements.push_back(inCMD.substr(start, end - start));//add the elements to the vector
+	while ((end = cmd.find(delim, start)) != std::string::npos) { //loop through each word in the command and add them to the vector (seperated by the provided deliminator)
+		elements.push_back(cmd.substr(start, end - start));//add the elements to the vector
 		start = end + 1;
 	}
-	elements.push_back(inCMD.substr(start)); //add the elements to the vector
+	elements.push_back(cmd.substr(start)); //add the elements to the vector
 	return elements; //return the result
 }
