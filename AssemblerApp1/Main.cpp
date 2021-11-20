@@ -2,14 +2,13 @@
 #include <string>
 #include <vector>
 
-std::string convertCMD(const std::vector<std::string>& cmd);
+std::string convertCMD(std::vector<std::string>& cmd);
 
-std::string getOpcode(const std::vector<std::string>& cmd);
-std::string getDestReg(const std::string& cmd);
-std::string getSrcReg(const std::string& cmd);
+std::string getOpcode(std::vector<std::string>& cmd, bool &args, bool& jump, std::string& err);
+std::string getDestReg(std::string& cmd, bool &args, std::string& err);
+std::string getSrcReg(std::string& cmd, bool &args, std::string& err);
 
 bool isNum(const std::string& cmd);
-
 std::vector<std::string> split(const std::string& cmd, char delim);
 
 int main()
@@ -54,16 +53,30 @@ std::string convertCMD(std::vector<std::string>& cmd)
 	std::string hexValDestReg; //string that will be used to store the hexadecimal value of the Destination Register/Address
 	std::string hexValSrcReg; //string that will be used to store the hexadecimal value of the Source Register/Value/Address
 
-	hexValOP = getOpcode(cmd); //get the opcode | supply the whole vector so that its size can be checked for num of arguments
-	hexValDestReg = getDestReg(cmd[1]); //get the destination register
-	hexValSrcReg = getSrcReg(cmd[2]); //get the source register
+	bool validArgs = true;
+	bool isJMP = false;
+	std::string error = "";
 
-	hexVal = hexValOP + hexValDestReg + hexValSrcReg; //combine the individual parts
+	hexValOP = getOpcode(cmd, validArgs, isJMP, error); //get the opcode | supply the whole vector so that its size can be checked for num of arguments
+
+	//check for valid arguments to prevent vector being out of bounds and crashing also check if it is a jump cmd
+	if (validArgs && !isJMP) 
+		hexValDestReg = getDestReg(cmd[1], validArgs, error); //get the destination register
+	if (validArgs && !isJMP)
+		hexValSrcReg = getSrcReg(cmd[2], validArgs, error); //get the source register
+	if (validArgs)
+	{
+		hexVal = hexValOP + hexValDestReg + hexValSrcReg; //combine the individual parts
+	}
+	else
+	{
+		hexVal = error; //get last issue
+	}
 
 	return hexVal; //return the hex value
 }
 
-std::string getOpcode(std::vector<std::string>& cmd)
+std::string getOpcode(std::vector<std::string>& cmd, bool &args, bool &jump, std::string& err)
 {
 	std::string hexVal; //string used to store the opcodes hex value
 
@@ -85,32 +98,40 @@ std::string getOpcode(std::vector<std::string>& cmd)
 	}
 	else if (cmd[0] == "JMP") //JMP command
 	{
+		jump = true;
 		hexVal = "10000000";
 	}
 	else if (cmd[0] == "JPZ") //JPZ command
 	{
+		jump = true;
 		hexVal = "10000001";
 	}
 	else if (cmd[0] == "JPP") //JPP command
 	{
+		jump = true;
 		hexVal = "10000010";
 	}
 	else if (cmd[0] == "JPN") //JPN command
 	{
+		jump = true;
 		hexVal = "10000011";
 	}
 	else if (cmd.size() != 3) //check if 3 arguments were given, if not then tell the user that they supplied invalid arguments
 	{
-		return "Invalid arguments";
+		args = false;
+		err = "Invalid number of arguments for the given command.";
+		return "0";
 	}
 	else //else the instruction was invalid
 	{
-		return "Invalid instruction, valid instructions: ADD,MOVE,STORE,LOAD,JMP,JPZ,JPP,JPN";
+		args = false;
+		err = "Invalid instruction, valid instructions: ADD,MOVE,STORE,LOAD,JMP,JPZ,JPP,JPN";
+		return "0";
 	}
 	return hexVal; //return the opcodes hex value
 }
 
-std::string getDestReg(std::string& cmd)
+std::string getDestReg(std::string& cmd, bool &args, std::string& err)
 {
 	std::string hexVal;
 
@@ -137,12 +158,14 @@ std::string getDestReg(std::string& cmd)
 	else
 	{
 		//check here if it is supposed to be a register or an address
-		return "Invalid destination register, destination register can be: A,B,C,D,E";
+		args = false;
+		err = "Invalid destination register, destination register can be: A,B,C,D,E";
+		return "0";
 	}
 	return hexVal;
 }
 
-std::string getSrcReg(std::string& cmd)
+std::string getSrcReg(std::string& cmd, bool &args, std::string& err)
 {
 	std::string hexVal;
 
@@ -171,10 +194,17 @@ std::string getSrcReg(std::string& cmd)
 		if (isNum(cmd))
 		{
 			//convert dec number to hex
+			char hexString[20]; //array to store hex number
+			int cmdLength = cmd.length(); //get the length of the decimal num
+			_itoa_s(std::stoi(cmd), hexString, 16); //convert the number to hex | (stoi = convert str to int)
+			hexString[cmdLength + 1] = '/0'; //add zero terminator to the hex char array
+			hexVal = hexString;
 		}
 		else
 		{
-			return "Invalid source register, source register can be: A,B,C,D,E";
+			args = false;
+			err = "Invalid source register, source register can be: A,B,C,D,E";
+			return "0";
 		}
 	}
 	return hexVal;
