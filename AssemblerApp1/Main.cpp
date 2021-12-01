@@ -32,9 +32,27 @@ int main()
 		}
 		else
 		{
-			std::vector<std::string> cmdVec = utils.split(cmdIn, CMD_SPLIT_DELIMINATOR); //vector used to store the split command
-			hex = toHex.convertCMD(cmdVec); //convert the command to hex
-			std::cout << hex << std::endl; //output the converted command
+			//
+			//determine if the input is assembly, hex or invalid
+			//
+
+			bool isAssembly = true;
+			bool isHex = true;
+
+			if (isAssembly)
+			{
+				std::vector<std::string> cmdVec = utils.split(cmdIn, CMD_SPLIT_DELIMINATOR); //vector used to store the split command
+				hex = toHex.convertCMD(cmdVec); //convert the command to hex
+				std::cout << hex << std::endl; //output the converted command
+			}
+			else if (isHex)
+			{
+				//convert hex to assembly here
+			}
+			else
+			{
+				std::cout << "Invalid input" << std::endl;
+			}
 		}
 	}
 
