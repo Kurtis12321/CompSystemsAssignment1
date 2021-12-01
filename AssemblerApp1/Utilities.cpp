@@ -21,3 +21,45 @@ std::vector<std::string> Utilities::split(const std::string& cmd, char delim) {
 	elements.push_back(cmd.substr(start)); //add the elements to the vector
 	return elements; //return the result
 }
+
+//Function that converts a decimal number to hexadecimal
+std::string Utilities::convertDecToHex(std::string val)
+{
+	const int HEX_VAL_LENGTH = 20; //length of hex array
+	char hexString[HEX_VAL_LENGTH]; //array to store hex number
+	int valLength = val.length(); //get the length of the decimal num
+
+	_itoa_s(std::stoi(val), hexString, 16); //convert the number to base 16 (hex) | (stoi = convert str to int)
+	hexString[valLength + 1] = '/0'; //add zero terminator to the end of the hex char array
+
+	return static_cast<std::string>(hexString); //cast array to string & return
+}
+
+//A function that creates a stringstream containing help for commands that the application can convert.
+std::stringstream Utilities::displayHelp()
+{
+	std::stringstream helpMSG;
+
+	helpMSG << "*** HELP MENU ***" << std::endl;
+	helpMSG << std::endl;
+	helpMSG << "* Assembly Commands *" << std::endl;
+	helpMSG << "ADD <Destination Register> <Source Register>" << std::endl;
+	helpMSG << "ADD <Destination Register> <Value>" << std::endl;
+	helpMSG << "MOVE <Destination Register> <Source Register>" << std::endl;
+	helpMSG << "MOVE <Destination Register> <Value>" << std::endl;
+	helpMSG << "STORE <Address> <Source Register>" << std::endl;
+	helpMSG << "LOAD <Destination Register> <Address>" << std::endl;
+	helpMSG << "JMP <Address>" << std::endl;
+	helpMSG << "JPZ <Address>" << std::endl;
+	helpMSG << "JPP <Address>" << std::endl;
+	helpMSG << "JPN <Address>" << std::endl;
+	helpMSG << std::endl;
+	helpMSG << "* Available Registers *" << std::endl;
+	helpMSG << "There are 5 available registers which are: A, B, C, D, E" << std::endl;
+	helpMSG << std::endl;
+	helpMSG << "* Information *" << std::endl;
+	helpMSG << "Values should be provided in decimal notation." << std::endl;
+	helpMSG << "Addresses should be provided in hexadecimal notation." << std::endl;
+
+	return helpMSG;
+}

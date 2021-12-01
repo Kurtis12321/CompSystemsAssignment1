@@ -6,10 +6,11 @@
 class ToHex 
 {
 public:
-	std::string convertCMD(std::vector<std::string>& cmd);
-	std::string getOpcode(std::vector<std::string>& cmd, bool& args, bool& jump, std::string& err);
-	std::string getDestReg(std::string& cmd, bool& args, std::string& err);
-	std::string getSrcReg(std::string& cmd, bool& args, std::string& err);
+	std::string convertCMD(std::vector<std::string>&);
+	std::string getOpcode(std::vector<std::string>&, bool&, bool&, std::string&);
+	std::string getDestReg(std::string&, bool&, std::string&);
+	std::string getSrcReg(std::string&, bool&, std::string&);
+	std::string getAddress(std::string);
 };
 
 #endif // !TOHEX_H
