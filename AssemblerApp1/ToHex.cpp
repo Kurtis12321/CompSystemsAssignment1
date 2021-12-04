@@ -37,7 +37,7 @@ std::string ToHex::convertCMD(std::vector<std::string>& cmd)
 		binValDestReg = getDestReg(cmd[1], validArgs, error);
 		binValSrcReg = getSrcReg(cmd[2], validArgs, error);
 
-		if (binValSrcReg == "101" && validArgs)
+		if (binValSrcReg == "101" && validArgs) //extension word
 		{
 			Utilities utils; 
 			hexVal = utils.convertDecToHex(cmd[2]);
@@ -46,14 +46,14 @@ std::string ToHex::convertCMD(std::vector<std::string>& cmd)
 	else if (cmd[0] == "STORE" && validArgs)
 	{
 		//STORE : addr & src
-		hexAddress = getAddress(cmd[1]);
+		hexAddress = getAddress(cmd[1], validArgs, error);
 		binValSrcReg = getSrcReg(cmd[2], validArgs, error);
 	}
 	else if (cmd[0] == "LOAD" && validArgs)
 	{
 		//LOAD : dest & addr
 		binValDestReg = getDestReg(cmd[1], validArgs, error);
-		hexAddress = getAddress(cmd[2]);
+		hexAddress = getAddress(cmd[2], validArgs, error);
 	}
 
 	if (validArgs) //if arguments are valid
@@ -207,7 +207,14 @@ std::string ToHex::getSrcReg(std::string& cmd, bool& args, std::string& err)
 	return binVal;
 }
 
-std::string ToHex::getAddress(std::string addr)
+//Function to check if a given hexadecimal address is valid.
+std::string ToHex::getAddress(std::string addr, bool& args, std::string& err)
 {
-
+	Utilities utils;
+	if (utils.isAlphaNum(addr)) //check if the address is alphanumeric
+	{
+		return addr;
+	}
+	err = "Invalid address, address should be a hexadecimal value.";
+	return "";
 }

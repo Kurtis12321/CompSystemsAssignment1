@@ -6,8 +6,9 @@
 class Utilities
 {
 public:
-	bool isNum(const std::string& cmd);
-	std::vector<std::string> split(const std::string& cmd, char delim);
+	bool isNum(const std::string&);
+	bool isAlphaNum(const std::string&);
+	std::vector<std::string> split(const std::string&, char);
 	std::string convertDecToHex(std::string);
 	std::stringstream displayHelp();
 };
