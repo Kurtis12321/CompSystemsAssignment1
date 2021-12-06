@@ -19,6 +19,18 @@ bool Utilities::isAlphaNum(const std::string &str)
 	return true;
 }
 
+//convert a string to uppercase
+std::string Utilities::toUpper(std::string& str)
+{
+	std::string upprStr;
+	for (char& c : str)
+	{
+		c = toupper(c);
+		upprStr += c;
+	}
+	return upprStr;
+}
+
 //function to split a string | used to seperate the users command input | returns a vector
 std::vector<std::string> Utilities::split(const std::string& cmd, char delim) 
 {

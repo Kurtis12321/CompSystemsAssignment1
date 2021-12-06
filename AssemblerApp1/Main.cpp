@@ -15,20 +15,24 @@ int main()
 	std::string cmdIn = ""; //string used to store the entered command
 	std::string hex = ""; //stringstream used to store the final hex notation
 
+	//Initial outputs
+	std::cout << "Assembly Language Converter" << std::endl;
+	std::cout << "Either enter an assmebly command or a hexadecimal notation." << std::endl;
+
 	while (running) //while running loop
 	{
-		std::cout << "Assembly Language Converter" << std::endl;
-		std::cout << "Either enter an assmebly command or a hexadecimal notation." << std::endl;
+		std::cout << std::endl;
 		std::cout << "Enter a command (type 'exit' to close | type 'help' for help): "; //ask the user to enter a command
 		std::getline(std::cin, cmdIn); //get the users input; store in cmdIn
+		cmdIn = utils.toUpper(cmdIn);
 
-		if (cmdIn == "exit") //check if the users command was to exit the application
+		if (cmdIn == "EXIT" || cmdIn == "QUIT" || cmdIn == "CLOSE") //check if the users command was to exit the application
 		{
 			running = false; //set running to false
 		}
-		else if (cmdIn == "help")
+		else if (cmdIn == "HELP")
 		{
-			std::cout << utils.displayHelp();
+			std::cout << utils.displayHelp().str();
 		}
 		else
 		{
