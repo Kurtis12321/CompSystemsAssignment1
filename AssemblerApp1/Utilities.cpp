@@ -10,6 +10,7 @@ bool Utilities::isNum(const std::string& str)
 	return true;
 }
 
+//check if a string is alphanumeric
 bool Utilities::isAlphaNum(const std::string &str)
 {
 	for (char const& c : str) //loop through each character in given string
@@ -17,6 +18,15 @@ bool Utilities::isAlphaNum(const std::string &str)
 		if (std::isalnum(c) == 0) return false; //check if the character is alphanumeric, if not return false
 	}
 	return true;
+}
+
+//check if a given vector is a valid hexadecimal input
+bool Utilities::isValidHex(const std::string &hexInput)
+{
+	if (!isAlphaNum(hexInput))
+	{
+		return false;
+	}
 }
 
 //convert a string to uppercase
@@ -56,6 +66,33 @@ std::string Utilities::convertDecToHex(std::string val)
 	hexString[valLength + 1] = '/0'; //add zero terminator to the end of the hex char array
 
 	return static_cast<std::string>(hexString); //cast array to string & return
+}
+
+std::string Utilities::convertHexToBin(std::string hex)
+{
+	return hex;
+}
+
+std::string Utilities::convertToLittleEndian(std::string hex)
+{
+	int charCount = 0; //integer used to count characters
+	std::vector<std::string> hexVec(2, ""); //vector used to hold each part of the hex
+
+	for (char c : hex) //loop through each char in the hex value
+	{
+		if (charCount <= 1) // add the first two chars to index 1 in the vector
+		{
+			hexVec[1] += c;
+		}
+		else // add the third and fourht chars to index 0 in the vector.
+		{
+			hexVec[0] += c;
+		}
+		charCount++;//increment charCount
+	}
+
+	hex = hexVec[0] + " " + hexVec[1]; //convert to a string (put a space in the middle for formatting)
+	return hex;
 }
 
 //A function that creates a stringstream containing help for commands that the application can convert.

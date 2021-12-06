@@ -9,5 +9,6 @@
 
 #include "Utilities.h"
 #include "ToHex.h"
+#include "FromHex.h"
 
 #endif // !INCLUDES_H

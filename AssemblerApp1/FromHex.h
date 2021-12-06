@@ -6,7 +6,7 @@
 class FromHex 
 {
 public:
-
+	std::string convertHex(std::vector<std::string>&);
 };
 
 #endif // !FROMHEX_H

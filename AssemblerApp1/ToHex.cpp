@@ -47,28 +47,50 @@ std::string ToHex::convertCMD(std::vector<std::string>& cmd)
 	{
 		//STORE : addr & src
 		hexAddress = getAddress(cmd[1], validArgs, error);
+		binValDestReg = "110"; //dest reg is 110 indicating 2 extension words
 		binValSrcReg = getSrcReg(cmd[2], validArgs, error);
 	}
 	else if (cmd[0] == "LOAD" && validArgs)
 	{
 		//LOAD : dest & addr
 		binValDestReg = getDestReg(cmd[1], validArgs, error);
+		binValSrcReg = "110"; //dest reg is 110 indicating 2 extension words
 		hexAddress = getAddress(cmd[2], validArgs, error);
 	}
+	else if (isJMP)
+	{
+		//JUMP : jump & addr
+		hexAddress = getAddress(cmd[1], validArgs, error);
+	}
 
-	if (validArgs) //if arguments are valid
+	if (validArgs && !isJMP) //if arguments are valid and is not a jump
 	{
 		binVal = binValOP + binValDestReg + binValSrcReg; //combine the individual parts
 
 		std::bitset<8> set(binVal); //create a bitset
 		hexString << std::hex << std::uppercase << set.to_ulong(); //convert the binary value to hexadecimal
 		
-		if (binValSrcReg == "101")
+		if (binValSrcReg == "101") // if src register is 101 then an extension word was used
 		{
-			hexString << hexVal;
+			hexString << " " << hexVal; // add hex val to the string stream
 		}
+		else if (binValDestReg == "110") //if dest reg is 110 then 2 extension words were used
+		{
+			hexString << " " << hexAddress; // add hex address to the string stream
+		}
+		else if (binValSrcReg == "110") //if src reg is 110 then 2 extension words were used
+		{
+			hexString << " " << hexAddress; // add hex address to the string stream
+		}
+	} 
+	else if (validArgs && isJMP) //if arguments are valid and is a jump
+	{
+		binVal = binValOP;
+		std::bitset<8> set(binVal); //create a bitset
+		hexString << std::hex << std::uppercase << set.to_ulong(); //convert the binary value to hexadecimal
+		hexString << " " << hexAddress; //add the address to the string stream
 	}
-	else // not valid arguments
+	else // arguments were not valid
 	{
 		hexString.clear(); //clear the stringstream
 		hexString << error; //get last error
@@ -97,22 +119,22 @@ std::string ToHex::getOpcode(std::vector<std::string>& cmd, bool& args, bool& ju
 	{
 		binVal = "01";
 	}
-	else if (cmd[0] == "JMP") //JMP command
+	else if (cmd[0] == "JMP" && cmd.size() == 2) //JMP command | requires 2 arguments
 	{
 		jump = true;
 		binVal = "10000000";
 	}
-	else if (cmd[0] == "JPZ") //JPZ command
+	else if (cmd[0] == "JPZ" && cmd.size() == 2) //JPZ command | requires 2 arguments
 	{
 		jump = true;
 		binVal = "10000001";
 	}
-	else if (cmd[0] == "JPP") //JPP command
+	else if (cmd[0] == "JPP" && cmd.size() == 2) //JPP command | requires 2 arguments
 	{
 		jump = true;
 		binVal = "10000010";
 	}
-	else if (cmd[0] == "JPN") //JPN command
+	else if (cmd[0] == "JPN" && cmd.size() == 2) //JPN command | requires 2 arguments
 	{
 		jump = true;
 		binVal = "10000011";
@@ -120,13 +142,13 @@ std::string ToHex::getOpcode(std::vector<std::string>& cmd, bool& args, bool& ju
 	else if (cmd.size() != 3) //check if 3 arguments were given, if not then tell the user that they supplied invalid arguments
 	{
 		args = false;
-		err = "Invalid number of arguments for the given command.";
+		err = "Invalid number of arguments for the given command, try 'help' for more information.";
 		return "0";
 	}
 	else //else the instruction was invalid
 	{
 		args = false;
-		err = "Invalid instruction, valid instructions: ADD,MOVE,STORE,LOAD,JMP,JPZ,JPP,JPN";
+		err = "Invalid instruction, try 'help' for more information.";
 		return "0";
 	}
 	return binVal; //return the opcodes binary value
@@ -213,6 +235,7 @@ std::string ToHex::getAddress(std::string addr, bool& args, std::string& err)
 	Utilities utils;
 	if (utils.isAlphaNum(addr)) //check if the address is alphanumeric
 	{
+		addr = utils.convertToLittleEndian(addr);
 		return addr;
 	}
 	err = "Invalid address, address should be a hexadecimal value.";
