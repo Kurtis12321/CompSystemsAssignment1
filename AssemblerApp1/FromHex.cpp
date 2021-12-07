@@ -2,7 +2,7 @@
 
 std::string FromHex::convertHex(std::vector<std::string>& hexVec)
 {
-	// IMPORTANT:::::  flip last 2
+	// IMPORTANT:::::  endianess - flip last address
 
 	Utilities utils;
 

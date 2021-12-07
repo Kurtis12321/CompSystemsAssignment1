@@ -33,10 +33,10 @@ bool Utilities::isValidHex(const std::string &hexInput)
 std::string Utilities::toUpper(std::string& str)
 {
 	std::string upprStr;
-	for (char& c : str)
+	for (char& c : str) // loop through each character
 	{
-		c = toupper(c);
-		upprStr += c;
+		c = toupper(c); //convert it to uppercase
+		upprStr += c; //add it to a string
 	}
 	return upprStr;
 }
@@ -55,43 +55,60 @@ std::vector<std::string> Utilities::split(const std::string& cmd, char delim)
 	return elements; //return the result
 }
 
+//issue here
 //Function that converts a decimal number to hexadecimal
-std::string Utilities::convertDecToHex(std::string val)
+std::string Utilities::convertDecToHex(const std::string val)
 {
-	const int HEX_VAL_LENGTH = 20; //length of hex array
-	char hexString[HEX_VAL_LENGTH]; //array to store hex number
-	int valLength = val.length(); //get the length of the decimal num
+	int valLength = val.length() + 1; //get the length of the decimal num
+	char* charArrayptr = new char[valLength]; // array to store the hexadecimal
 
-	_itoa_s(std::stoi(val), hexString, 16); //convert the number to base 16 (hex) | (stoi = convert str to int)
-	hexString[valLength + 1] = '/0'; //add zero terminator to the end of the hex char array
+	_itoa_s(std::stoi(val), charArrayptr, valLength, 16); //convert the number to base 16 (hex) | (stoi = str to int)
 
-	return static_cast<std::string>(hexString); //cast array to string & return
+	std::string hex = static_cast<std::string>(charArrayptr); //cast array to string
+
+	delete[] charArrayptr; //free memory
+	charArrayptr = nullptr; //null pointer
+
+	return hex;
 }
 
 std::string Utilities::convertHexToBin(std::string hex)
 {
 	return hex;
 }
-
+ //issue here
 std::string Utilities::convertToLittleEndian(std::string hex)
 {
-	int charCount = 0; //integer used to count characters
-	std::vector<std::string> hexVec(2, ""); //vector used to hold each part of the hex
+	int hexStrLength = hex.length(); //length of the hexadecimal
+	int vecSize = (hexStrLength / 2 == 0) ? 2 : hexStrLength / 2; //vector size == the length of the hexadecimal / 2 (Conditional operator prevents vecsize being 0)
+	std::vector<std::string> hexVec(vecSize, ""); //vector used to hold each part of the hex
 
-	for (char c : hex) //loop through each char in the hex value
+	int charCount = 0; //int to count characters
+
+	//for every 2 characters in the hexadecimal add them to their own vector
+	for (int i = 0; i < vecSize; i++)
 	{
-		if (charCount <= 1) // add the first two chars to index 1 in the vector
+		for (int j = 0; j < 1; j++)
 		{
-			hexVec[1] += c;
+			hexVec[i] += hex.substr(charCount, 2); //find the charcters within the string
+			charCount += 2; //increment charCount by 2 to find the next 2 characters.
 		}
-		else // add the third and fourht chars to index 0 in the vector.
-		{
-			hexVec[0] += c;
-		}
-		charCount++;//increment charCount
 	}
 
-	hex = hexVec[0] + " " + hexVec[1]; //convert to a string (put a space in the middle for formatting)
+	//add each of the vectors to a string(backwards for little endian format)
+	for (int i = vecSize; i >= 0; i--)
+	{
+		if (i != 0)
+		{
+			hex += hexVec[i] + " "; //add a space for formatting
+		} 
+		else
+		{
+			hex += hexVec[i]; //dont add a space for the last vector in the string
+		}
+
+	}
+
 	return hex;
 }
 
@@ -100,6 +117,7 @@ std::stringstream Utilities::displayHelp()
 {
 	std::stringstream helpMSG;
 
+	helpMSG << std::endl;
 	helpMSG << "*** HELP MENU ***" << std::endl;
 	helpMSG << std::endl;
 	helpMSG << "* Assembly Commands *" << std::endl;
