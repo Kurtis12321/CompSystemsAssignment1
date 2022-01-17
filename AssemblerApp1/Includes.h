@@ -6,6 +6,7 @@
 #include <vector>
 #include <bitset>
 #include <sstream>
+#include <cstdlib>
 
 #include "Utilities.h"
 #include "ToHex.h"

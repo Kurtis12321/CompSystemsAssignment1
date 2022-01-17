@@ -19,9 +19,9 @@ std::string ToHex::convertCMD(std::vector<std::string>& cmd)
 
 	binValOP = getOpcode(cmd, validArgs, isJMP, error); //get the opcode | supply the whole vector so that its size can be checked for num of arguments
 
-	if (cmd[0] == "ADD" && validArgs)
+	if (cmd[0] == "ADD" || cmd[0] == "MOVE" && validArgs) //ADD and MOVE together as they require the same arguments
 	{
-		//determine type of ADD : dest & src || dest & val
+		//determine type of ADD or MOVE : dest & src || dest & val
 		binValDestReg = getDestReg(cmd[1], validArgs, error);
 		binValSrcReg = getSrcReg(cmd[2], validArgs, error);
 
@@ -29,18 +29,7 @@ std::string ToHex::convertCMD(std::vector<std::string>& cmd)
 		{
 			Utilities utils;
 			hexVal = utils.convertDecToHex(cmd[2]); //convert the value to hexadecimal
-		}
-	}
-	else if (cmd[0] == "MOVE" && validArgs)
-	{
-		//determine type of MOVE : dest & src || dest & val
-		binValDestReg = getDestReg(cmd[1], validArgs, error);
-		binValSrcReg = getSrcReg(cmd[2], validArgs, error);
-
-		if (binValSrcReg == "101" && validArgs) //extension word
-		{
-			Utilities utils; 
-			hexVal = utils.convertDecToHex(cmd[2]);
+			hexVal = utils.convertToLittleEndian(hexVal); 
 		}
 	}
 	else if (cmd[0] == "STORE" && validArgs)
