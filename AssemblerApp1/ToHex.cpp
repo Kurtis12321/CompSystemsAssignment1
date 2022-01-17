@@ -29,7 +29,7 @@ std::string ToHex::convertCMD(std::vector<std::string>& cmd)
 		{
 			Utilities utils;
 			hexVal = utils.convertDecToHex(cmd[2]); //convert the value to hexadecimal
-			hexVal = utils.convertToLittleEndian(hexVal);
+			hexVal = utils.convertToLittleEndian(hexVal); 
 		}
 	}
 	else if (cmd[0] == "STORE" && validArgs)

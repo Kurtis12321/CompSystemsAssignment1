@@ -86,17 +86,20 @@ std::string Utilities::convertToLittleEndian(std::string hex)
 	int charCount = 0; //int to count characters
 
 	//for every 2 characters in the hexadecimal add them to their own vector
-	for (int i = 0; i < vecSize; i++)
+	for (int i = 0; i < vecSize; i++) //vector count loop
 	{
-		for (int j = 0; j < 1; j++)
+		for (int j = 0; j < 1; j++) //character count loop
 		{
 			hexVec[i] += hex.substr(charCount, 2); //find the charcters within the string
 			charCount += 2; //increment charCount by 2 to find the next 2 characters.
 		}
 	}
 
+	//clear the hex string
+	hex = "";
+
 	//add each of the vectors to a string(backwards for little endian format)
-	for (int i = vecSize; i >= 0; i--)
+	for (int i = (vecSize - 1); i >= 0; i--)
 	{
 		if (i != 0)
 		{
