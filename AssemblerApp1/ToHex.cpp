@@ -1,7 +1,7 @@
 #include "ToHex.h"
 
 //function which reads the users command and then converts it into binary notation | returns a string
-std::string ToHex::convertCMD(std::vector<std::string>& cmd)
+std::string ToHex::convertCMD(const std::vector<std::string>& cmd)
 {
 	std::stringstream hexString; //stringstream used to store the hexadecimal value
 
@@ -13,9 +13,11 @@ std::string ToHex::convertCMD(std::vector<std::string>& cmd)
 	std::string hexAddress; //string used to store the address (should be provided in hex so does not need conversion)
 	std::string hexVal; //string used to store the converted hex value of a decimal value
 
-	bool validArgs = true;
-	bool isJMP = false;
-	std::string error = "";
+	Utilities utils;
+
+	bool validArgs = true; //used to pass to methods to check if arguments are valid
+	bool isJMP = false; //used to pass to methods to check if a cmd was a jump cmd
+	std::string error = ""; //used to pass to methods to get an error msg if there was one
 
 	binValOP = getOpcode(cmd, validArgs, isJMP, error); //get the opcode | supply the whole vector so that its size can be checked for num of arguments
 
@@ -29,13 +31,13 @@ std::string ToHex::convertCMD(std::vector<std::string>& cmd)
 		{
 			Utilities utils;
 			hexVal = utils.convertDecToHex(cmd[2]); //convert the value to hexadecimal
-			hexVal = utils.convertToLittleEndian(hexVal); 
+			hexVal = utils.convertEndian(hexVal);  //convert to little endian
 		}
 	}
 	else if (cmd[0] == "STORE" && validArgs)
 	{
 		//STORE : addr & src
-		hexAddress = getAddress(cmd[1], validArgs, error);
+		hexAddress = utils.getAddress(cmd[1], validArgs, error);
 		binValDestReg = "110"; //dest reg is 110 indicating 2 extension words
 		binValSrcReg = getSrcReg(cmd[2], validArgs, error);
 	}
@@ -44,12 +46,12 @@ std::string ToHex::convertCMD(std::vector<std::string>& cmd)
 		//LOAD : dest & addr
 		binValDestReg = getDestReg(cmd[1], validArgs, error);
 		binValSrcReg = "110"; //dest reg is 110 indicating 2 extension words
-		hexAddress = getAddress(cmd[2], validArgs, error);
+		hexAddress = utils.getAddress(cmd[2], validArgs, error);
 	}
 	else if (isJMP)
 	{
 		//JUMP : jump & addr
-		hexAddress = getAddress(cmd[1], validArgs, error);
+		hexAddress = utils.getAddress(cmd[1], validArgs, error);
 	}
 
 	if (validArgs && !isJMP) //if arguments are valid and is not a jump
@@ -88,7 +90,7 @@ std::string ToHex::convertCMD(std::vector<std::string>& cmd)
 	return hexString.str(); //return the hex value as a string
 }
 
-std::string ToHex::getOpcode(std::vector<std::string>& cmd, bool& args, bool& jump, std::string& err)
+std::string ToHex::getOpcode(const std::vector<std::string>& cmd, bool& args, bool& jump, std::string& err)
 {
 	std::string binVal; //string used to store the opcodes binary value
 
@@ -143,7 +145,7 @@ std::string ToHex::getOpcode(std::vector<std::string>& cmd, bool& args, bool& ju
 	return binVal; //return the opcodes binary value
 }
 
-std::string ToHex::getDestReg(std::string& cmd, bool& args, std::string& err)
+std::string ToHex::getDestReg(const std::string& cmd, bool& args, std::string& err)
 {
 	std::string hexVal;
 
@@ -177,7 +179,7 @@ std::string ToHex::getDestReg(std::string& cmd, bool& args, std::string& err)
 	return hexVal;
 }
 
-std::string ToHex::getSrcReg(std::string& cmd, bool& args, std::string& err)
+std::string ToHex::getSrcReg(const std::string& cmd, bool& args, std::string& err)
 {
 	Utilities utils;
 	std::string binVal;
@@ -216,17 +218,4 @@ std::string ToHex::getSrcReg(std::string& cmd, bool& args, std::string& err)
 		}
 	}
 	return binVal;
-}
-
-//Function to check if a given hexadecimal address is valid.
-std::string ToHex::getAddress(std::string addr, bool& args, std::string& err)
-{
-	Utilities utils;
-	if (utils.isAlphaNum(addr)) //check if the address is alphanumeric
-	{
-		addr = utils.convertToLittleEndian(addr);
-		return addr;
-	}
-	err = "Invalid address, address should be a hexadecimal value.";
-	return "";
 }

@@ -38,8 +38,8 @@ int main()
 		}
 		else
 		{
-			bool isAssembly = true;
-			bool isHex = utils.isValidHex(cmdIn);
+			bool isAssembly = false;//true;
+			bool isHex = true;//utils.isValidHex(cmdIn);
 
 			if (isHex)
 			{
