@@ -6,23 +6,25 @@
 class Utilities
 {
 public:
-	bool isNum(const std::string&);
-	bool isAlphaNum(const std::string&);
-	bool isValidHex(const std::string&);
-	std::string toUpper(std::string);
-	std::vector<std::string> split(const std::string&, const char&);
+	static bool littleEndian_;
 
-	std::string convertDecToHex(const std::string&);
-	std::string convertHexToDec(const std::string&);
-	std::string convertHexToBin(const std::string&);
-
-	std::string getBinFromHexChar(const char&);
-	std::string getAddress(std::string, bool&, std::string&);
-
-	std::string convertEndian(const std::string&);
-
-	std::stringstream displayHelp();
-	std::stringstream displayOptions(bool&);
+	static bool isNum(const std::string&);
+	static bool isAlphaNum(const std::string&);
+	static bool isValidHex(const std::string&);
+	static std::string toUpper(std::string);
+	static std::vector<std::string> split(const std::string&, const char&);
+	 
+	static std::string convertDecToHex(const std::string&);
+	static std::string convertHexToDec(const std::string&);
+	static std::string convertHexToBin(const std::string&);
+	 
+	static std::string getBinFromHexChar(const char&);
+	static std::string getAddress(std::string, bool&, std::string&);
+	 
+	static std::string convertEndian(const std::string&);
+	 
+	static std::stringstream displayHelp();
+	static std::stringstream displayOptions();
 };
 
 #endif // !UTILITIES_H

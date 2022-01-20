@@ -13,8 +13,6 @@ std::string ToHex::convertCMD(const std::vector<std::string>& cmd)
 	std::string hexAddress; //string used to store the address (should be provided in hex so does not need conversion)
 	std::string hexVal; //string used to store the converted hex value of a decimal value
 
-	Utilities utils;
-
 	bool validArgs = true; //used to pass to methods to check if arguments are valid
 	bool isJMP = false; //used to pass to methods to check if a cmd was a jump cmd
 	std::string error = ""; //used to pass to methods to get an error msg if there was one
@@ -29,16 +27,16 @@ std::string ToHex::convertCMD(const std::vector<std::string>& cmd)
 
 		if (binValSrcReg == "101") //if srcreg is 101 then a value is to be contained in an extension word.
 		{
-			Utilities utils;
-			hexVal = utils.convertDecToHex(cmd[2]); //convert the value to hexadecimal
-			hexVal = utils.convertEndian(hexVal);  //convert to little endian
+			hexVal = Utilities::convertDecToHex(cmd[2]); //convert the value to hexadecimal
+			hexVal = Utilities::convertEndian(hexVal);  //convert to little endian
 		}
 	}
 	else if (cmd[0] == "STORE" && validArgs)
 	{
 		//STORE : addr & src
-		hexAddress = utils.getAddress(cmd[1], validArgs, error);
-		hexAddress = utils.convertEndian(hexAddress);
+		hexAddress = Utilities::getAddress(cmd[1], validArgs, error);
+		std::cout << "ToHex::littleEndian = " << Utilities::littleEndian_ << std::endl;
+		hexAddress = Utilities::convertEndian(hexAddress);
 		binValDestReg = "110"; //dest reg is 110 indicating 2 extension words
 		binValSrcReg = getSrcReg(cmd[2], validArgs, error);
 	}
@@ -47,14 +45,14 @@ std::string ToHex::convertCMD(const std::vector<std::string>& cmd)
 		//LOAD : dest & addr
 		binValDestReg = getDestReg(cmd[1], validArgs, error);
 		binValSrcReg = "110"; //dest reg is 110 indicating 2 extension words
-		hexAddress = utils.getAddress(cmd[2], validArgs, error);
-		hexAddress = utils.convertEndian(hexAddress);
+		hexAddress = Utilities::getAddress(cmd[2], validArgs, error);
+		hexAddress = Utilities::convertEndian(hexAddress);
 	}
 	else if (isJMP)
 	{
 		//JUMP : jump & addr
-		hexAddress = utils.getAddress(cmd[1], validArgs, error);
-		hexAddress = utils.convertEndian(hexAddress);
+		hexAddress = Utilities::getAddress(cmd[1], validArgs, error);
+		hexAddress = Utilities::convertEndian(hexAddress);
 	}
 
 	if (validArgs && !isJMP) //if arguments are valid and is not a jump
@@ -184,7 +182,6 @@ std::string ToHex::getDestReg(const std::string& cmd, bool& args, std::string& e
 
 std::string ToHex::getSrcReg(const std::string& cmd, bool& args, std::string& err)
 {
-	Utilities utils;
 	std::string binVal;
 
 	if (cmd == "A")
@@ -209,7 +206,7 @@ std::string ToHex::getSrcReg(const std::string& cmd, bool& args, std::string& er
 	}
 	else
 	{
-		if (utils.isNum(cmd))
+		if (Utilities::isNum(cmd))
 		{
 			binVal = "101"; //return 101 indicating the value is in one extension word.
 		}
