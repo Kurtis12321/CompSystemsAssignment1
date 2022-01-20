@@ -28,6 +28,8 @@ int main()
 		std::getline(std::cin, cmdIn); //get the users input; store in cmdIn
 		cmdIn = utils.toUpper(cmdIn); //convert cmd to uppercase
 
+		bool littleEndian = true; //bool used for the users endian choice
+
 		if (cmdIn == "EXIT" || cmdIn == "QUIT" || cmdIn == "CLOSE" || cmdIn == "STOP") //check if the users command was to exit the application
 		{
 			running = false; //set running to false
@@ -36,14 +38,17 @@ int main()
 		{
 			std::cout << utils.displayHelp().str(); //display help string stream
 		}
+		else if (cmdIn == "OPTIONS")
+		{
+			std::cout << utils.displayOptions(littleEndian).str(); //display the options menu
+		}
 		else
 		{
-			bool isAssembly = true;
-			bool isHex = utils.isValidHex(cmdIn);
+			bool isAssembly = true; //false; //true;
+			bool isHex = false;// utils.isValidHex(cmdIn);
 
 			if (isHex)
 			{
-				//convert hex to assembly here
 				std::vector<std::string> hexVec = utils.split(cmdIn, CMD_SPLIT_DELIMINATOR); //vector used to store the split hex values
 				assembly = fHex.convertHex(hexVec); //convert the hex to assembly
 				std::cout << assembly << std::endl; //output the converted hex
@@ -56,7 +61,7 @@ int main()
 			}
 			else
 			{
-				std::cout << "Invalid input" << std::endl; //input was invalid
+				std::cout << "Invalid command or hexadecimal input." << std::endl; //input was invalid
 			}
 		}
 	}
