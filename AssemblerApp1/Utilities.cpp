@@ -23,9 +23,29 @@ bool Utilities::isAlphaNum(const std::string &str)
 //check if a given string is a valid hexadecimal input
 bool Utilities::isValidHex(const std::string &hexInput)
 {
-	if (!isAlphaNum(hexInput))
+	for (char const& c : hexInput)
 	{
-		return false;
+		switch (c)
+		{
+		case '0': break;
+		case '1': break;
+		case '2': break;
+		case '3': break;
+		case '4': break;
+		case '5': break;
+		case '6': break;
+		case '7': break;
+		case '8': break;
+		case '9': break;
+		case 'A': break;
+		case 'B': break;
+		case 'C': break;
+		case 'D': break;
+		case 'E': break;
+		case 'F': break;
+		case ' ': break;
+		default: return false; break;
+		}
 	}
 	return true;
 }
@@ -60,16 +80,24 @@ std::vector<std::string> Utilities::split(const std::string& cmd, const char& de
 std::string Utilities::convertDecToHex(const std::string& val)
 {
 	int valLength = val.length() + 1; //get the length of the decimal num
-	char* charArrayptr = new char[valLength]; // array to store the hexadecimal
+	char* charArrayPtr = new char[valLength]; // array to store the hexadecimal
 
-	_itoa_s(std::stoi(val), charArrayptr, valLength, 16); //convert the number to base 16 (hex) | (stoi = str to int)
+	_itoa_s(std::stoi(val), charArrayPtr, valLength, 16); //convert the number to base 16 (hex) | (stoi = str to int)
 
-	std::string hex = static_cast<std::string>(charArrayptr); //cast array to string
+	std::string hex = static_cast<std::string>(charArrayPtr); //cast array to string
 
-	delete[] charArrayptr; //free memory
-	charArrayptr = nullptr; //null pointer
+	delete[] charArrayPtr; //free memory
+	charArrayPtr = nullptr; //null pointer
 
 	return hex;
+}
+
+//Function to convert a given hexadecimal to decimal
+std::string Utilities::convertHexToDec(const std::string& val)
+{
+	std::stringstream ss;
+	ss << std::dec << val; //use a stringstream to change the format to hex
+	return ss.str();
 }
 
 //Function to convert a hexadecimal to binary
@@ -106,17 +134,18 @@ std::string Utilities::getBinFromHexChar(const char& c)
 		case 'E': return "1110";
 		case 'F': return "1111";
 	}
+	return "";
 }
 
 //Function to check if a given hexadecimal address is valid, if it is convert it to little endian.
 std::string Utilities::getAddress(std::string addr, bool& args, std::string& err)
 {
 	Utilities utils;
-	if (utils.isAlphaNum(addr)) //check if the address is alphanumeric
+	if (utils.isValidHex(addr)) //check if the address is valid
 	{
-		addr = utils.convertEndian(addr); //convert to little endian
 		return addr;
 	}
+	args = false;
 	err = "Invalid address, address should be a hexadecimal value.";
 	return "";
 }
@@ -124,8 +153,13 @@ std::string Utilities::getAddress(std::string addr, bool& args, std::string& err
 // A function to convert the endian of a given hex string
 std::string Utilities::convertEndian(const std::string& hex)
 {
+	//idk how to do this
+	if (littleEndian)
+	{
+
+	}
 	std::string convertedStr = ""; //string to store the converted string
-	int hexStrLength = hex.length(); //length of the hexadecimal
+	int hexStrLength = static_cast<int>(hex.length()); //length of the hexadecimal
 	int vecSize = (hexStrLength / 2 == 0) ? 2 : hexStrLength / 2; //vector size == the length of the hexadecimal / 2 (Conditional operator prevents vecsize being 0)
 	std::vector<std::string> hexVec(vecSize, ""); //vector used to hold each part of the hex
 
@@ -184,6 +218,27 @@ std::stringstream Utilities::displayHelp()
 	helpMSG << "* Information *" << std::endl;
 	helpMSG << "Values should be provided in decimal notation." << std::endl;
 	helpMSG << "Addresses should be provided in hexadecimal notation." << std::endl;
+	helpMSG << std::endl;
 
 	return helpMSG;
+}
+
+//A function to return the options menu as a stringstream
+std::stringstream Utilities::displayOptions(bool& endian)
+{
+	std::stringstream options;
+	bool littleEndian = true;
+	std::string endianFormat = "";
+
+	//change the endian display to the bool value
+	littleEndian == true ? endianFormat = "Little Endian" : endianFormat = "Big Endian";
+
+	options << std::endl;
+	options << "*** OPTIONS MENU ***" << std::endl;
+	options << std::endl;
+	options << " - Endian Format: " << endianFormat;
+	options << "To change the endian format type: endian<type>";
+	options << std::endl;
+
+	return options;
 }

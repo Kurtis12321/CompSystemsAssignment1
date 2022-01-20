@@ -38,6 +38,7 @@ std::string ToHex::convertCMD(const std::vector<std::string>& cmd)
 	{
 		//STORE : addr & src
 		hexAddress = utils.getAddress(cmd[1], validArgs, error);
+		hexAddress = utils.convertEndian(hexAddress);
 		binValDestReg = "110"; //dest reg is 110 indicating 2 extension words
 		binValSrcReg = getSrcReg(cmd[2], validArgs, error);
 	}
@@ -47,11 +48,13 @@ std::string ToHex::convertCMD(const std::vector<std::string>& cmd)
 		binValDestReg = getDestReg(cmd[1], validArgs, error);
 		binValSrcReg = "110"; //dest reg is 110 indicating 2 extension words
 		hexAddress = utils.getAddress(cmd[2], validArgs, error);
+		hexAddress = utils.convertEndian(hexAddress);
 	}
 	else if (isJMP)
 	{
 		//JUMP : jump & addr
 		hexAddress = utils.getAddress(cmd[1], validArgs, error);
+		hexAddress = utils.convertEndian(hexAddress);
 	}
 
 	if (validArgs && !isJMP) //if arguments are valid and is not a jump
