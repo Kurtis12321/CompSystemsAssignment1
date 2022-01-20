@@ -3,8 +3,6 @@
 //A function to decode hexadecimal notation to assembly language
 std::string FromHex::convertHex(const std::vector<std::string>& hexVec)
 {
-	Utilities utils;
-
 	std::string bin; //used to store the converted hex in binary
 	std::string extReg; //used to store anything from an extension register (eg. a value or address)
 	std::string assemblyCMD; //used to store the assembly command
@@ -23,12 +21,12 @@ std::string FromHex::convertHex(const std::vector<std::string>& hexVec)
 		{
 			hexString += hexVec[i];
 		}
-		extReg = utils.convertEndian(hexString); //put the hexstring into the ext reg
+		extReg = Utilities::convertEndian(hexString); //put the hexstring into the ext reg
 		extReg = extReg.substr(0, 2) + extReg.substr(3, 4); //remove space
 	}
 
 	//convert the hex to binary to decode it
-	bin = utils.convertHexToBin(hexVec[0]);
+	bin = Utilities::convertHexToBin(hexVec[0]);
 
 	//convert the binary to assembly
 	assemblyCMD = convertBinToAssembly(bin, extReg, err, validArgs);
@@ -49,8 +47,6 @@ std::string FromHex::convertHex(const std::vector<std::string>& hexVec)
 //A function to convert binary to assembly
 std::string FromHex::convertBinToAssembly(const std::string& binStr, const std::string& extReg, std::string& err, bool& validArgs)
 {
-	Utilities utils;
-
 	std::string opcode;
 	std::string destReg;
 	std::string srcReg;
@@ -74,7 +70,7 @@ std::string FromHex::convertBinToAssembly(const std::string& binStr, const std::
 
 		if (flag) //src reg was 101 (src reg is a value not a reg)
 		{
-			assemblyExt = utils.convertHexToDec(extReg); //convert the value in the ext register to decimal
+			assemblyExt = Utilities::convertHexToDec(extReg); //convert the value in the ext register to decimal
 		}
 
 		assemblyCMD = assemblyOP + " " + assemblyDest + " " + assemblySrc + " " + assemblyExt;
@@ -89,7 +85,7 @@ std::string FromHex::convertBinToAssembly(const std::string& binStr, const std::
 			if (assemblyDest == "EXT") //STORE ADDR SRCREG
 			{
 				assemblyOP = "STORE";
-				assemblyExt = utils.getAddress(extReg, validArgs, err); //get address
+				assemblyExt = Utilities::getAddress(extReg, validArgs, err); //get address
 				assemblyCMD = assemblyOP + " " + assemblyExt + " " + assemblySrc;
 			}
 			else if (assemblySrc == "EXT")
@@ -97,12 +93,12 @@ std::string FromHex::convertBinToAssembly(const std::string& binStr, const std::
 				if (srcReg == "110")
 				{
 					assemblyOP = "LOAD"; //LOAD DESTREG ADDR
-					assemblyExt = utils.getAddress(extReg, validArgs, err); //get address
+					assemblyExt = Utilities::getAddress(extReg, validArgs, err); //get address
 				}
 				else
 				{
 					assemblyOP = "MOVE"; //MOVE DESTREG VALUE
-					assemblyExt = utils.convertHexToDec(extReg); //get address
+					assemblyExt = Utilities::convertHexToDec(extReg); //get address
 				}
 				assemblyCMD = assemblyOP + " " + assemblyDest + " " + assemblyExt;
 			}
@@ -116,7 +112,7 @@ std::string FromHex::convertBinToAssembly(const std::string& binStr, const std::
 	}
 	else if (opcode == "10") //JMP Addr | JPZ Addr | JPP Addr | JPN Addr
 	{
-		assemblyExt = utils.getAddress(extReg, validArgs, err);
+		assemblyExt = Utilities::getAddress(extReg, validArgs, err);
 		if (srcReg == "000")
 		{
 			assemblyOP = "JMP";
