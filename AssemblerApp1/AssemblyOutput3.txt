@@ -1,0 +1,1 @@
+Encoded Value 'STORE 1200 D' to '73 00 12'.
