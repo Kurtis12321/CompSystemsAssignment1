@@ -35,7 +35,6 @@ std::string ToHex::convertCMD(const std::vector<std::string>& cmd)
 	{
 		//STORE : addr & src
 		hexAddress = Utilities::getAddress(cmd[1], validArgs, error);
-		std::cout << "ToHex::littleEndian = " << Utilities::littleEndian_ << std::endl;
 		hexAddress = Utilities::convertEndian(hexAddress);
 		binValDestReg = "110"; //dest reg is 110 indicating 2 extension words
 		binValSrcReg = getSrcReg(cmd[2], validArgs, error);

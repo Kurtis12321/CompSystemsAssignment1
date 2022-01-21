@@ -7,6 +7,7 @@
 #include <bitset>
 #include <sstream>
 #include <cstdlib>
+#include <fstream>
 
 #include "Utilities.h"
 #include "ToHex.h"
