@@ -2,6 +2,7 @@
 
 //init littleEndian_ as true
 bool Utilities::littleEndian_ = true;
+bool Utilities::saveToFile_ = false;
 
 //check if a string is numeric.
 bool Utilities::isNum(const std::string& str)
@@ -18,7 +19,7 @@ bool Utilities::isAlphaNum(const std::string &str)
 {
 	for (char const& c : str) //loop through each character in given string
 	{ //find a way to check if it is a valid assembly (either digit or space is breaking this) ******************************
-		if (std::isalnum(c) == 0 || std::isdigit(c) == 0 || c != ' ') return false; //check if the character is alphanumeric, if not return false
+		if (std::isalnum(c) == 0) return false; //check if the character is alphanumeric, if not return false
 	}
 	return true;
 }
@@ -98,9 +99,10 @@ std::string Utilities::convertDecToHex(const std::string& val)
 //Function to convert a given hexadecimal to decimal
 std::string Utilities::convertHexToDec(const std::string& val)
 {
-	std::stringstream ss;
-	ss << std::dec << val; //use a stringstream to change the format to hex
-	return ss.str();
+	std::stringstream decS;
+	int hex = stoul(val, nullptr, 16);
+	decS << std::dec << hex;
+	return decS.str();
 }
 
 //Function to convert a hexadecimal to binary
@@ -238,16 +240,22 @@ std::stringstream Utilities::displayHelp()
 std::stringstream Utilities::displayOptions()
 {
 	std::stringstream options;
-	std::string endianFormat = "";
+	std::string endianFormatStr = "";
+	std::string saveToFileStr = "";
 
 	//change the endian display to the bool value
-	littleEndian_ ? endianFormat = "Little Endian" : endianFormat = "Big Endian";
+	littleEndian_ ? endianFormatStr = "Little Endian" : endianFormatStr = "Big Endian";
+	//change the save to file display to the bool val
+	saveToFile_ ? saveToFileStr = "Yes" : saveToFileStr = "No";
 
 	options << std::endl;
 	options << "*** OPTIONS ***" << std::endl;
 	options << std::endl;
-	options << " - Endian Format: " << endianFormat << std::endl;
-	options << "   To change the endian format type: endian <type>";
+	options << " - Endian Format: " << endianFormatStr << std::endl;
+	options << "   To change the endian format type: -endian <little/big>";
+	options << std::endl;
+	options << " - Save output to file: " << saveToFileStr << std::endl;
+	options << "   To change if the output is saved to a file type: -save <yes/no>";
 	options << std::endl;
 
 	return options;

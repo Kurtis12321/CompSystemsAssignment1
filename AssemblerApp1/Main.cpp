@@ -35,52 +35,128 @@ int main()
 		{
 			std::cout << Utilities::displayOptions().str(); //display the options menu
 		}
-		else if (cmdIn.substr(0, 6) == "ENDIAN") //check if the users command was endian
+		else if (cmdIn.substr(0, 1) == "-") //check that the cmd is longer than 5 chars before substringing it
 		{
-			std::vector<std::string> cmdVec = Utilities::split(cmdIn, CMD_SPLIT_DELIMINATOR); //split the cmd
-			if (cmdVec.size() > 1) //if there is more than 1 argument
+			if (cmdIn.substr(1, 6) == "ENDIAN") //check if the users command was endian
 			{
-				if (cmdVec[1] == "LITTLE") //if they entered little then set littleEndian_ to true
+				std::vector<std::string> cmdVec = Utilities::split(cmdIn, CMD_SPLIT_DELIMINATOR); //split the cmd
+				if (cmdVec.size() > 1) //if there is more than 1 argument
 				{
-					Utilities::littleEndian_ = true;
-					std::cout << Utilities::displayOptions().str();
+					if (cmdVec[1] == "LITTLE") //if they entered little then set littleEndian_ to true
+					{
+						Utilities::littleEndian_ = true;
+						std::cout << Utilities::displayOptions().str();
+					}
+					else if (cmdVec[1] == "BIG") //if they entered big then set littleEndian_ to false
+					{
+						Utilities::littleEndian_ = false;
+						std::cout << Utilities::displayOptions().str();
+					}
+					else
+					{
+						std::cout << "Invalid endian type, endian type can be big or little" << std::endl;
+					}
 				}
-				else if (cmdVec[1] == "BIG") //if they entered big then set littleEndian_ to false
+				else //invalid num of args
 				{
-					Utilities::littleEndian_ = false;
-					std::cout << Utilities::displayOptions().str();
-				}
-				else
-				{
-					std::cout << "Invalid endian type, endian type can be big or little" << std::endl;
+					std::cout << "Invalid number of argmunents the command should be: -endian <little/big>" << std::endl;
 				}
 			}
-			else //invalid num of args
+			else if (cmdIn.substr(1, 4) == "SAVE")
 			{
-				std::cout << "Invalid number of argmunents the command should be: endian <type>" << std::endl;
+				std::vector<std::string> cmdVec = Utilities::split(cmdIn, CMD_SPLIT_DELIMINATOR); //split the cmd
+				if (cmdVec.size() > 1) //if there is more than 1 argument
+				{
+					if (cmdVec[1] == "YES") //if they entered yes then set saveToFile_ to true
+					{
+						Utilities::saveToFile_ = true;
+						std::cout << Utilities::displayOptions().str();
+					}
+					else if (cmdVec[1] == "NO") //if they entered no then set saveToFile_ to false
+					{
+						Utilities::saveToFile_ = false;
+						std::cout << Utilities::displayOptions().str();
+					}
+					else
+					{
+						std::cout << "Invalid argument, the command should be: -save <yes/no>" << std::endl;
+					}
+				}
+				else //invalid num of args
+				{
+					std::cout << "Invalid number of argmunents the command should be: -save <yes/no>" << std::endl;
+				}
+			}
+			else
+			{
+				std::cout << "Invalid command";
 			}
 		}
 		else
 		{
 			//determine if the input is an instruction to be encoded or decoded
 			bool isAssembly = false;
-			bool isHex = Utilities::isValidHex(cmdIn);
+			bool isHex = false;
+			if (cmdIn.length() > 2)
+			{
+				if (cmdIn.substr(2, 1) == " ") //if the third character is a space, assume its hex.
+				{
+					isHex = Utilities::isValidHex(cmdIn);
+				}
+				else //else assume its assembly
+				{
+					isAssembly = true;
+				}
+			}
+			else //if it is less than 2 chars then it must be hex
+			{
+				if (cmdIn.length() == 1 || cmdIn.length() == 3)
+				{
+					cmdIn.insert(0, "0"); //add a 0 to the beginning of the hex
+				}
+				isHex = Utilities::isValidHex(cmdIn);
+			}
+
 			if (!isHex)
 			{
-				isAssembly = Utilities::isAlphaNum(cmdIn);
+				std::string s = cmdIn;
+				s.erase(std::remove_if(s.begin(), s.end(), [](char& c) { return std::isspace(c); }), s.end()); //remove spaces from cmd to check if its a valid input
+				isAssembly = Utilities::isAlphaNum(s);
 			}
 
 			if (isHex)
 			{
 				std::vector<std::string> hexVec = Utilities::split(cmdIn, CMD_SPLIT_DELIMINATOR); //vector used to store the split hex values
 				assembly = FromHex::convertHex(hexVec); //convert the hex to assembly
-				std::cout << assembly << std::endl; //output the converted hex
+				if (Utilities::saveToFile_)
+				{
+					std::ofstream outFile;
+					outFile.open("HexOutput.txt");
+					outFile << "Decoded Value '" << cmdIn << "' to '" << assembly << "'.";
+					std::cout << "Saved output to file. To change this type 'options'." << std::endl;
+					outFile.close();
+				}
+				else
+				{
+					std::cout << assembly << std::endl; //output the converted hex
+				}
 			}
 			else if (isAssembly)
 			{
 				std::vector<std::string> cmdVec = Utilities::split(cmdIn, CMD_SPLIT_DELIMINATOR); //vector used to store the split command
 				hex = ToHex::convertCMD(cmdVec); //convert the command to hex
-				std::cout << hex << std::endl; //output the converted command
+				if (Utilities::saveToFile_)
+				{
+					std::ofstream outFile;
+					outFile.open("AssemblyOutput.txt");
+					outFile << "Encoded Value '" << cmdIn << "' to '" << hex << "'.";
+					std::cout << "Saved output to file. To change this type 'options'." << std::endl;
+					outFile.close();
+				}
+				else
+				{
+					std::cout << hex << std::endl; //output the converted command
+				}
 			}
 			else
 			{

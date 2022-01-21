@@ -24,6 +24,10 @@ std::string FromHex::convertHex(const std::vector<std::string>& hexVec)
 		extReg = Utilities::convertEndian(hexString); //put the hexstring into the ext reg
 		extReg = extReg.substr(0, 2) + extReg.substr(3, 4); //remove space
 	}
+	else if (hexVec.size() == 2)
+	{
+		extReg = hexVec[1];
+	}
 
 	//convert the hex to binary to decode it
 	bin = Utilities::convertHexToBin(hexVec[0]);
@@ -71,9 +75,12 @@ std::string FromHex::convertBinToAssembly(const std::string& binStr, const std::
 		if (flag) //src reg was 101 (src reg is a value not a reg)
 		{
 			assemblyExt = Utilities::convertHexToDec(extReg); //convert the value in the ext register to decimal
+			assemblyCMD = assemblyOP + " " + assemblyDest + " " + assemblyExt;
 		}
-
-		assemblyCMD = assemblyOP + " " + assemblyDest + " " + assemblySrc + " " + assemblyExt;
+		else
+		{
+			assemblyCMD = assemblyOP + " " + assemblyDest + " " + assemblySrc + " " + assemblyExt;
+		}
 	}
 	else if (opcode == "01") //MOVE DestReg SrcReg/Value | Store Addr SrcReg | Load DestReg Addr | 
 	{

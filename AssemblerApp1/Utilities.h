@@ -7,6 +7,7 @@ class Utilities
 {
 public:
 	static bool littleEndian_;
+	static bool saveToFile_;
 
 	static bool isNum(const std::string&);
 	static bool isAlphaNum(const std::string&);
