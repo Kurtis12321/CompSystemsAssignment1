@@ -1,0 +1,1 @@
+Encoded Value 'ADD A B' to '1'.

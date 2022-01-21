@@ -171,7 +171,6 @@ std::string ToHex::getDestReg(const std::string& cmd, bool& args, std::string& e
 	}
 	else
 	{
-		//check here if it is supposed to be a register or an address
 		args = false;
 		err = "Invalid destination register, destination register can be: A,B,C,D,E";
 		return "0";
